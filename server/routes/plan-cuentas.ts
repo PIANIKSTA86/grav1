@@ -5,6 +5,7 @@ import { asignarPlantillaPUC, suscriptorTienePlanCuentas } from "../../shared/ut
 import { eq, asc } from "drizzle-orm";
 import type { Request, Response } from "express";
 import { z } from "zod";
+import auth from "../middlewares/auth";
 
 const router = Router();
 
@@ -265,6 +266,8 @@ router.get("/:suscriptorId/jerarquia", async (req: Request, res: Response) => {
       .where(eq(planCuentas.suscriptorId, suscriptorId))
       .orderBy(asc(planCuentas.rutaCodigo));
 
+    console.log(`📊 Total cuentas para suscriptor ${suscriptorId}: ${cuentas.length}`);
+
     // Convertir lista plana en árbol
     const map: { [key: string]: any } = {};
     const tree: any[] = [];
@@ -274,12 +277,33 @@ router.get("/:suscriptorId/jerarquia", async (req: Request, res: Response) => {
       map[row.id] = row;
     });
 
+    let cuentasConPadre = 0;
+    let cuentasSinPadre = 0;
+    let padresNoEncontrados = 0;
+
     cuentas.forEach((row: any) => {
-      if (row.padreId && map[row.padreId]) {
-        map[row.padreId].hijos.push(row);
+      if (row.padreId) {
+        cuentasConPadre++;
+        if (map[row.padreId]) {
+          map[row.padreId].hijos.push(row);
+        } else {
+          padresNoEncontrados++;
+          console.log(`❌ Padre no encontrado: ${row.padreId} para cuenta ${row.nombre} (${row.id})`);
+          tree.push(row); // Agregar como raíz si padre no existe
+        }
       } else {
+        cuentasSinPadre++;
         tree.push(row);
       }
+    });
+
+    console.log(`📈 Cuentas con padreId: ${cuentasConPadre}`);
+    console.log(`📉 Cuentas sin padreId (raíces): ${cuentasSinPadre}`);
+    console.log(`❌ Padres no encontrados: ${padresNoEncontrados}`);
+
+    console.log(`🌳 Árbol construido: ${tree.length} raíces`);
+    tree.slice(0, 5).forEach((raiz, i) => {
+      console.log(`  Raíz ${i}: ${raiz.nombre} (nivel ${raiz.nivel}) - ${raiz.hijos.length} hijos`);
     });
 
     res.json({
@@ -294,6 +318,40 @@ router.get("/:suscriptorId/jerarquia", async (req: Request, res: Response) => {
       success: false,
       message: "Error interno del servidor",
       error: error instanceof Error ? error.message : "Error desconocido"
+    });
+  }
+});
+
+// GET /api/plan-cuentas
+// Obtiene el plan de cuentas completo en forma plana para el suscriptor activo
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    const db = await getDatabase();
+    // TEMP: Hardcodear suscriptorId para testing
+    const suscriptorId = "660e8400-e29b-41d4-a716-446655440003";
+
+    const cuentas = await db
+      .select()
+      .from(planCuentas)
+      .where(eq(planCuentas.suscriptorId, suscriptorId))
+      .orderBy(asc(planCuentas.nivel), asc(planCuentas.rutaCodigo));
+
+    console.log(`📊 Enviando ${cuentas.length} cuentas para suscriptor ${suscriptorId}`);
+    console.log("🔍 Primeras 10 cuentas:");
+    cuentas.slice(0, 10).forEach((c, i) => {
+      console.log(`  ${i+1}. ${c.codigo} ${c.nombre} - padreId: ${c.padreId || 'null'} - nivel: ${c.nivel}`);
+    });
+
+    res.json({
+      ok: true,
+      plan_cuentas: cuentas
+    });
+
+  } catch (error) {
+    console.error("❌ Error obteniendo plan de cuentas:", error);
+    res.status(500).json({
+      ok: false,
+      mensaje: "Error obteniendo el plan de cuentas"
     });
   }
 });

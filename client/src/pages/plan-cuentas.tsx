@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Search, ChevronRight, ChevronDown, Edit, Trash2, Loader2, AlertCircle, Info, Expand, ChevronUp } from "lucide-react";
+import { Plus, Search, ChevronRight, ChevronDown, Edit, Trash2, Loader2, AlertCircle, Info, Expand, ChevronUp, Folder, File } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,14 +24,11 @@ function CuentaNode({ cuenta, depth, expandedItems, onToggle, onCreate, onEdit, 
   const paddingLeft = depth * 20;
 
   // Iconos por categoría de nivel
-  const getIcon = (categoria: string | null) => {
-    switch (categoria) {
-      case 'clase': return '📘';
-      case 'grupo': return '🗂️';
-      case 'cuenta': return '💼';
-      case 'subcuenta': return '📄';
-      case 'auxiliar': return '🔹';
-      default: return '📄';
+  const getIcon = (categoria: string | null, hasChildren: boolean) => {
+    if (hasChildren) {
+      return <Folder className="w-4 h-4 text-muted-foreground" />;
+    } else {
+      return <File className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
@@ -75,7 +72,7 @@ function CuentaNode({ cuenta, depth, expandedItems, onToggle, onCreate, onEdit, 
         )}
 
         {/* Icono */}
-        <span className="text-lg flex-shrink-0">{getIcon(cuenta.categoriaNivel)}</span>
+        <span className="flex-shrink-0">{getIcon(cuenta.categoriaNivel, hasChildren)}</span>
 
         {/* Código y nombre */}
         <span className="font-mono text-sm text-primary font-medium min-w-[80px]">{cuenta.codigo}</span>

@@ -1,6 +1,6 @@
-import { getDatabase } from "./server/database.js";
+import { getDatabase } from "../server/database";
 import { sql } from "drizzle-orm";
-import * as schema from "./shared/schema.js";
+import * as schema from "../shared/schema";
 
 async function revisarEstadoBaseDatos() {
   console.log("🔍 REVISIÓN DEL ESTADO DE LA BASE DE DATOS GRAVY");
@@ -46,7 +46,7 @@ async function revisarEstadoBaseDatos() {
       { name: 'suscriptores', table: schema.suscriptores },
       { name: 'usuarios', table: schema.usuarios },
       { name: 'terceros', table: schema.terceros },
-      { name: 'unidades', table: schema.unidades },
+      { name: 'unidades', table: schema.unidades },      { name: 'plan_cuentas', table: schema.planCuentas },      { name: 'plan_cuentas', table: schema.planCuentas },
       { name: 'comprobantes', table: schema.comprobantes },
       { name: 'facturas', table: schema.facturas }
     ];
@@ -78,6 +78,15 @@ async function revisarEstadoBaseDatos() {
       if (usuarios.length > 0) {
         usuarios.forEach(u => {
           console.log(`    - ${u.nombre} ${u.apellido || ''} (${u.email}) - ${u.activo ? 'Activo' : 'Inactivo'}`);
+        });
+      }
+
+      // Verificar plan_cuentas
+      const planCuentas = await db.select().from(schema.planCuentas).limit(20);
+      console.log(`  📊 Plan de Cuentas: ${planCuentas.length} registros (primeros 20)`);
+      if (planCuentas.length > 0) {
+        planCuentas.forEach((c, i) => {
+          console.log(`    ${i+1}. ${c.codigo} ${c.nombre} - padreId: ${c.padreId || 'null'} - nivel: ${c.nivel} - ruta: ${c.ruta || 'null'}`);
         });
       }
     } catch (error) {
