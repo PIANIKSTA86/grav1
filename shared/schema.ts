@@ -62,7 +62,7 @@ export const roles = mysqlTable("roles", {
 }));
 
 export const usuarios = mysqlTable("usuarios", {
-  id: char("id", { length: 36 }).primaryKey().default(sql`(UUID())`),
+  id: uuidBinary("id").primaryKey().default(sql`UNHEX(REPLACE(UUID(), '-', ''))`),
   nombre: varchar("nombre", { length: 100 }).notNull(),
   apellido: varchar("apellido", { length: 100 }),
   email: varchar("email", { length: 255 }).notNull().unique(),
@@ -70,7 +70,7 @@ export const usuarios = mysqlTable("usuarios", {
   password: varchar("password", { length: 255 }).notNull(),
   telefono: varchar("telefono", { length: 50 }),
   rolId: char("rol_id", { length: 36 }).references(() => roles.id, { onDelete: "set null" }),
-  suscriptorId: char("suscriptor_id", { length: 36 }).references(() => suscriptores.id, { onDelete: "cascade" }),
+  suscriptorId: uuidBinary("suscriptor_id").references(() => suscriptores.id, { onDelete: "cascade" }),
   activo: boolean("activo").notNull().default(true),
   ultimoLogin: datetime("ultimo_login"),
   fechaCreacion: datetime("fecha_creacion").notNull().default(sql`NOW()`),
@@ -210,7 +210,7 @@ export const periodosContables = mysqlTable("periodos_contables", {
   fechaFin: date("fecha_fin").notNull(),
   estado: varchar("estado", { length: 20 }).notNull().default("abierto"),
   fechaCierre: datetime("fecha_cierre"),
-  usuarioCierreId: char("usuario_cierre_id", { length: 36 }).references(() => usuarios.id, { onDelete: "set null" }),
+  usuarioCierreId: uuidBinary("usuario_cierre_id").references(() => usuarios.id, { onDelete: "set null" }),
   fechaCreacion: datetime("fecha_creacion").notNull().default(sql`NOW()`),
   fechaActualizacion: datetime("fecha_actualizacion").notNull().default(sql`NOW()`),
 }, (table) => ({
@@ -293,7 +293,7 @@ export const movimientosContables = mysqlTable("movimientos_contables", {
   periodoId: char("periodo_id", { length: 36 }).notNull().references(() => periodosContables.id, { onDelete: "restrict" }),
   descripcion: text("descripcion"),
   estado: varchar("estado", { length: 20 }).notNull().default("borrador"),
-  usuarioCreacionId: char("usuario_creacion_id", { length: 36 }).notNull().references(() => usuarios.id, { onDelete: "restrict" }),
+  usuarioCreacionId: uuidBinary("usuario_creacion_id").notNull().references(() => usuarios.id, { onDelete: "restrict" }),
   centroCostoId: char("centro_costo_id", { length: 36 }).references(() => centrosCosto.id, { onDelete: "set null" }),
   partidaPresupuestalId: char("partida_presupuestal_id", { length: 36 }).references(() => partidasPresupuestales.id, { onDelete: "set null" }),
   conciliado: boolean("conciliado").notNull().default(false),
@@ -369,7 +369,7 @@ export const pagos = mysqlTable("pagos", {
   metodoPago: varchar("metodo_pago", { length: 50 }),
   referenciaPago: varchar("referencia_pago", { length: 100 }),
   observaciones: text("observaciones"),
-  usuarioRegistroId: char("usuario_registro_id", { length: 36 }).notNull().references(() => usuarios.id, { onDelete: "restrict" }),
+  usuarioRegistroId: uuidBinary("usuario_registro_id").notNull().references(() => usuarios.id, { onDelete: "restrict" }),
   fechaCreacion: datetime("fecha_creacion").notNull().default(sql`NOW()`),
 }, (table) => ({
   facturaIdx: index("idx_pagos_factura").on(table.facturaId),
@@ -397,7 +397,7 @@ export const reservas = mysqlTable("reservas", {
   suscriptorId: char("suscriptor_id", { length: 36 }).notNull().references(() => suscriptores.id, { onDelete: "cascade" }),
   zonaComunId: char("zona_comun_id", { length: 36 }).notNull().references(() => zonasComunes.id, { onDelete: "cascade" }),
   unidadId: char("unidad_id", { length: 36 }).notNull().references(() => unidades.id, { onDelete: "cascade" }),
-  usuarioSolicitaId: char("usuario_solicita_id", { length: 36 }).notNull().references(() => usuarios.id, { onDelete: "restrict" }),
+  usuarioSolicitaId: uuidBinary("usuario_solicita_id").notNull().references(() => usuarios.id, { onDelete: "restrict" }),
   fechaReserva: date("fecha_reserva").notNull(),
   horaInicio: varchar("hora_inicio", { length: 8 }).notNull(),
   horaFin: varchar("hora_fin", { length: 8 }).notNull(),
@@ -427,7 +427,7 @@ export const configuracionSuscriptor = mysqlTable("configuracion_suscriptor", {
 export const auditoria = mysqlTable("auditoria", {
   id: char("id", { length: 36 }).primaryKey().default(sql`(UUID())`),
   suscriptorId: char("suscriptor_id", { length: 36 }).references(() => suscriptores.id, { onDelete: "set null" }),
-  usuarioId: char("usuario_id", { length: 36 }).references(() => usuarios.id, { onDelete: "set null" }),
+  usuarioId: uuidBinary("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
   accion: varchar("accion", { length: 100 }).notNull(),
   tablaAfectada: varchar("tabla_afectada", { length: 100 }),
   registroId: char("registro_id", { length: 36 }),

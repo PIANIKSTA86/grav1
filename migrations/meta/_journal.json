@@ -22,6 +22,20 @@
       "when": 1764354704819,
       "tag": "0002_talented_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1765841849431,
+      "tag": "0003_sad_black_widow",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1765841890521,
+      "tag": "0004_cynical_millenium_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -38,6 +38,7 @@ interface RegisterData {
   apellido: string;
   email: string;
   password: string;
+  suscriptorId: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

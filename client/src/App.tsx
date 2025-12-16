@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AuthenticatedLayout } from "@/components/authenticated-layout";
 import { useAuth, AuthProvider } from "@/contexts/auth-context";
 import Landing from "@/pages/landing";
+import Onboarding from "@/pages/onboarding";
 import Blog from "@/pages/blog";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
@@ -77,6 +78,7 @@ function AppContent() {
           <Switch>
             {/* Landing page pública */}
             <Route path="/landing" component={Landing} />
+            <Route path="/onboarding" component={Onboarding} />
             <Route path="/blog" component={Blog} />
 
             {/* Rutas autenticadas */}

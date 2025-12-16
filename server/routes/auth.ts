@@ -33,6 +33,12 @@ authRouter.post("/register", async (req, res) => {
       return res.status(409).json({ message: "El email ya está registrado" });
     }
 
+    // Check if NIT is already registered
+    const existingUserByNit = await storage.getUserByNit(nit);
+    if (existingUserByNit) {
+      return res.status(409).json({ message: "El NIT ya está registrado" });
+    }
+
     // Create user
     const newUser = await storage.createUser({
       nombre,

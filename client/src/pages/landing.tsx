@@ -2087,6 +2087,19 @@ export default function Landing() {
               >
                 {isLoading ? "Iniciando sesión..." : "Ingresar a mi Copropiedad"}
               </Button>
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setShowLoginModal(false);
+                    setLocation("/onboarding");
+                  }}
+                  className="text-blue-600 hover:text-blue-700 text-sm"
+                >
+                  ¿Eres nuevo? Crea tu copropiedad gratis
+                </Button>
+              </div>
               <Button
                 type="button"
                 variant="ghost"

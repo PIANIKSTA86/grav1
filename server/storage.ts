@@ -8,6 +8,7 @@ import { getDatabase } from "./database";
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByNit(nit: string): Promise<User | undefined>;
   getUserByNitAndCopropiedad(nitUsuario: string, nitCopropiedad: string): Promise<User | undefined>;
   getUserWithSuscriptor(id: string): Promise<any>;
   createUser(user: InsertUser): Promise<User>;
@@ -26,6 +27,12 @@ export class DatabaseStorage implements IStorage {
   async getUserByEmail(email: string): Promise<User | undefined> {
     const db = await getDatabase();
     const result = await db.select().from(usuarios).where(eq(usuarios.email, email)).limit(1);
+    return result[0];
+  }
+
+  async getUserByNit(nit: string): Promise<User | undefined> {
+    const db = await getDatabase();
+    const result = await db.select().from(usuarios).where(eq(usuarios.nit, nit)).limit(1);
     return result[0];
   }
 
@@ -90,9 +97,12 @@ export class DatabaseStorage implements IStorage {
 
   async createSuscriptor(insertSuscriptor: InsertSuscriptor): Promise<Suscriptor> {
     const db = await getDatabase();
-    await db.insert(suscriptores).values(insertSuscriptor);
-    const suscriptor = await db.select().from(suscriptores).where(eq(suscriptores.nit, insertSuscriptor.nit));
-    return suscriptor[0];
+    const id = crypto.randomUUID();
+    const insertData = { id, ...insertSuscriptor };
+    console.log("🔄 Inserting suscriptor with:", insertData);
+    await db.insert(suscriptores).values(insertData);
+    console.log("✅ Insert done, returning:", { id, ...insertSuscriptor });
+    return { id, ...insertSuscriptor } as Suscriptor;
   }
 }
 
